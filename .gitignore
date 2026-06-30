@@ -1,0 +1,9 @@
+.env
+backend/chroma_db/
+backend/orders.db
+backend/__pycache__/
+frontend/.next/
+frontend/node_modules/
+frontend/out/
+*.pyc
+.DS_Store
