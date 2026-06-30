@@ -4,15 +4,12 @@ from pathlib import Path
 
 import chromadb
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 CHROMA_DIR = BASE_DIR / "chroma_db"
 COLLECTION_NAME = "emb_docs"
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
-model = SentenceTransformer(EMBEDDING_MODEL)
 
 
 def get_collection():
@@ -23,18 +20,13 @@ def get_collection():
     )
 
 
-def embed_query(query: str) -> list[float]:
-    return model.encode([query]).tolist()[0]
-
-
 def retrieve(query: str, top_k: int = 4) -> list[dict]:
     collection = get_collection()
     if collection.count() == 0:
         return []
 
-    query_embedding = embed_query(query)
     results = collection.query(
-        query_embeddings=[query_embedding],
+        query_texts=[query],
         n_results=top_k,
         include=["documents", "metadatas", "distances"],
     )

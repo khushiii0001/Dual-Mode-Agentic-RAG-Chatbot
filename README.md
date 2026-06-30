@@ -24,7 +24,7 @@ The backend is FastAPI on Python 3.11. It exposes a streaming `/chat` endpoint u
 ## Model & Embedding Choices + Reasoning
 
 - Groq `llama-3.3-70b-versatile`: free hosted Llama 3.3 70B inference with strong instruction-following and fast routing + generation.
-- Sentence Transformers `all-MiniLM-L6-v2`: 100% local, fast, lightweight embeddings that run well on Mac CPU for this document size.
+- ChromaDB default embeddings: local ONNX-based embeddings with a small built-in model, chosen to avoid PyTorch and keep memory use low for free-tier hosting.
 - ChromaDB: zero-infra local vector store, persisted, perfect for this scale.
 - SQLite: zero-infra structured store; `orders.csv` loads directly with no database server.
 
@@ -34,7 +34,7 @@ The backend uses a two-step agent flow:
 
 1. A Groq-hosted Llama classifier receives the user question and returns only JSON choosing `rag_search`, `sql_query`, `both`, or `none`.
 2. The selected tools execute:
-   - `rag_search` embeds the query, retrieves top chunks from ChromaDB, and returns citation metadata.
+   - `rag_search` passes the query text to ChromaDB, retrieves top chunks, and returns citation metadata.
    - `sql_query` asks Groq-hosted Llama for a SQLite query against the fixed `orders` schema, validates that it is a single `SELECT`, and executes it.
    - `both` runs retrieval and SQL, then combines the contexts.
 3. Groq-hosted Llama receives the tool context and chat history, then streams the final response token by token.
@@ -163,7 +163,7 @@ PDF chunks are stored in ChromaDB with `source`, `page`, and `chunk_id` metadata
 - SQL generation may fail on very ambiguous questions; the safe fallback returns an error instead of executing unsafe SQL.
 - No auth is configured on API endpoints.
 - The app is single-node and not horizontally scalable as-is.
-- Startup ingestion downloads the local `all-MiniLM-L6-v2` embedding model on first run.
+- ChromaDB downloads its default ONNX embedding model on first use; this keeps the RAG path much lighter than PyTorch-based sentence transformers.
 
 ## Operational Notes
 

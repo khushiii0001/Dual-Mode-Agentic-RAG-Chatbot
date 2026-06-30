@@ -7,7 +7,6 @@ import chromadb
 import pandas as pd
 from dotenv import load_dotenv
 from pypdf import PdfReader
-from sentence_transformers import SentenceTransformer
 from sqlalchemy import create_engine, text
 
 load_dotenv()
@@ -17,11 +16,9 @@ DATA_DIR = BASE_DIR.parent / "data"
 CHROMA_DIR = BASE_DIR / "chroma_db"
 DB_PATH = BASE_DIR / "orders.db"
 COLLECTION_NAME = "emb_docs"
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 CHUNK_SIZE = 2000
 CHUNK_OVERLAP = 200
 ORDER_COLUMNS = ["order_id", "customer", "product", "amount", "status", "order_date"]
-model = SentenceTransformer(EMBEDDING_MODEL)
 
 
 def get_chroma_collection():
@@ -44,12 +41,6 @@ def chunk_text(text_value: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHU
         if end == len(clean_text):
             break
         start = max(end - overlap, start + 1)
-
-
-def embed_texts(texts: list[str]) -> list[list[float]]:
-    if not texts:
-        return []
-    return model.encode(texts).tolist()
 
 
 def ingest_pdfs() -> int:
@@ -94,11 +85,9 @@ def ingest_pdfs() -> int:
     for batch_start in range(0, len(texts), batch_size):
         batch_end = batch_start + batch_size
         batch_texts = texts[batch_start:batch_end]
-        embeddings = embed_texts(batch_texts)
         collection.add(
             ids=ids[batch_start:batch_end],
             documents=batch_texts,
-            embeddings=embeddings,
             metadatas=metadatas[batch_start:batch_end],
         )
         print(f"Indexed {min(batch_end, len(texts))}/{len(texts)} chunks.")
