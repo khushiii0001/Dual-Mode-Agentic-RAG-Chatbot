@@ -1,4 +1,4 @@
-# EMB Global Dual-Mode Agentic RAG Chatbot
+# Dual-Mode Agentic RAG Chatbot
 
 Production-grade Dockerised chatbot that routes questions between unstructured document RAG and structured SQLite analytics, then streams Groq-hosted Llama answers into a clean Next.js chat UI.
 
